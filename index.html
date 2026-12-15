@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111313" />
+    <title>Canvas — visuele webeditor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand-area">
+          <a class="brand-mark" href="#" aria-label="Canvas home"><span></span><span></span><span></span><span></span></a>
+          <div class="brand-name">canvas<span class="brand-dot">.</span></div>
+          <div class="top-divider"></div>
+          <button class="project-name" id="project-name" title="Klik om de projectnaam te wijzigen">Untitled website <span class="tiny-chevron">⌄</span></button>
+          <span class="save-state"><span class="save-dot"></span><span id="save-label">Opgeslagen</span></span>
+        </div>
+        <div class="top-center">
+          <button class="icon-button" id="undo-button" title="Ongedaan maken (⌘/Ctrl+Z)" aria-label="Ongedaan maken">↶</button>
+          <button class="icon-button" id="redo-button" title="Opnieuw (⌘/Ctrl+Shift+Z)" aria-label="Opnieuw">↷</button>
+          <span class="top-divider short"></span>
+          <button class="mode-switch active" data-mode="visual">Visueel</button>
+          <button class="mode-switch" data-mode="code">Code</button>
+          <span class="top-divider short"></span>
+          <div class="visual-view-controls" id="visual-view-controls">
+            <button class="view-switch active" data-view="desktop" title="Desktopweergave"><span class="desktop-icon"></span></button>
+            <button class="view-switch" data-view="tablet" title="Tabletweergave"><span class="tablet-icon"></span></button>
+            <button class="view-switch" data-view="mobile" title="Mobiele weergave"><span class="mobile-icon"></span></button>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="share-button" id="preview-button"><span class="eye-icon">◉</span> Voorbeeld</button>
+          <button class="export-button" id="export-button"><span>↥</span> Exporteer</button>
+          <button class="avatar" title="Lokale sessie">R</button>
+        </div>
+      </header>
+
+      <main class="workspace" id="workspace">
+        <aside class="left-panel">
+          <div class="panel-tabs" role="tablist">
+            <button class="panel-tab active" data-panel="elements" role="tab">Elementen</button>
+            <button class="panel-tab" data-panel="layers" role="tab">Lagen</button>
+          </div>
+          <section class="left-content" id="elements-panel">
+            <div class="panel-heading"><div><h2>Elementen</h2><p>Bouw je pagina op</p></div><button class="plus-icon" id="add-section" title="Nieuwe sectie">+</button></div>
+            <label class="search-box"><span>⌕</span><input id="element-search" type="search" placeholder="Zoek een element" /></label>
+            <div class="element-group-title">BASIS</div>
+            <div class="element-grid" id="element-grid">
+              <button class="element-tile" draggable="true" data-type="heading"><span class="tile-icon heading-symbol">T</span><span>Koptekst</span></button>
+              <button class="element-tile" draggable="true" data-type="text"><span class="tile-icon text-symbol">≡</span><span>Tekst</span></button>
+              <button class="element-tile" draggable="true" data-type="button"><span class="tile-icon button-symbol">▰</span><span>Knop</span></button>
+              <button class="element-tile" draggable="true" data-type="image"><span class="tile-icon image-symbol">▧</span><span>Afbeelding</span></button>
+              <button class="element-tile" draggable="true" data-type="card"><span class="tile-icon card-symbol">▤</span><span>Kaart</span></button>
+              <button class="element-tile" draggable="true" data-type="divider"><span class="tile-icon divider-symbol">—</span><span>Scheiding</span></button>
+            </div>
+            <div class="element-group-title section-label">LAY-OUT</div>
+            <button class="wide-tile" draggable="true" data-type="section"><span class="tile-icon section-symbol">▱</span><span><b>Sectie</b><small>Ruimte voor inhoud</small></span><span class="tile-plus">+</span></button>
+            <div class="left-tip"><span class="tip-sparkle">✳</span><div><b>Snelle tip</b><p>Sleep een element naar je pagina om het toe te voegen.</p></div></div>
+            <div class="panel-footer"><span class="keyboard-hint">⌘</span><span>+ Z om ongedaan te maken</span><button id="help-button" title="Hulp">?</button></div>
+          </section>
+          <section class="left-content layers-panel hidden" id="layers-panel">
+            <div class="panel-heading"><div><h2>Lagen</h2><p>Onderdelen op je pagina</p></div><span class="layer-count" id="layer-count">0</span></div>
+            <div class="layers-list" id="layers-list"></div>
+            <div class="layers-empty hidden" id="layers-empty"><span>▤</span><p>Je pagina is leeg.<br />Voeg een element toe.</p></div>
+          </section>
+          <section class="left-content code-files-panel hidden" id="code-files-panel">
+            <div class="panel-heading"><div><h2>Projectbestanden</h2><p>Open en bewerk je code</p></div><button class="plus-icon" id="open-files-button" title="Bestanden openen">+</button></div>
+            <button class="open-project-button" id="open-project-button"><span>▣</span><span><b>Open projectmap</b><small>Importeer je projectbestanden</small></span><span class="open-arrow">↗</span></button>
+            <button class="open-files-link" id="open-files-link">Of kies losse bestanden</button>
+            <input id="project-folder-input" type="file" webkitdirectory multiple hidden />
+            <input id="project-files-input" type="file" multiple accept=".html,.htm,.css,.js,.jsx,.mjs,.cjs,.ts,.tsx,.vue,.svelte,.json,.md,.svg,.xml,.yml,.yaml,.txt,.scss,.sass,.less,.php,.astro,.prisma,.graphql,.gql,.sql,.py,.rs,.go,.java,.kt,.swift,.sh,.bat,.toml,.env" hidden />
+            <div class="project-files-heading"><span>BESTANDEN</span><span id="file-total">0</span></div>
+            <div id="code-file-list" class="code-file-list"></div>
+            <div class="code-files-empty" id="code-files-empty"><span>▧</span><p>Open een projectmap<br />of kies losse bestanden.</p></div>
+            <div class="code-tip"><span>✳</span><p><b>Ondersteunde broncode</b><br />React, TypeScript, Vue, Svelte, HTML, CSS en meer.</p></div>
+          </section>
+        </aside>
+
+        <section class="canvas-area" id="canvas-area">
+          <div class="canvas-toolbar">
+            <div class="breadcrumb"><span class="crumb-home">▦</span><span>Startpagina</span><span class="crumb-slash">/</span><span id="selected-crumb">Selecteer een element</span></div>
+            <div class="canvas-controls"><span class="canvas-width" id="canvas-width">1440 px</span><span class="control-divider"></span><button class="zoom-button" id="zoom-out" aria-label="Uitzoomen">−</button><span id="zoom-value">100%</span><button class="zoom-button" id="zoom-in" aria-label="Inzoomen">+</button></div>
+          </div>
+          <div class="canvas-scroll" id="canvas-scroll">
+            <div class="page-frame" id="page-frame" data-view="desktop">
+              <div class="drop-indicator hidden" id="drop-indicator"></div>
+              <div class="site-canvas" id="site-canvas" aria-label="Website canvas"></div>
+            </div>
+          </div>
+          <div class="canvas-status"><span class="status-left"><span class="status-green-dot"></span> Alle wijzigingen zijn lokaal opgeslagen</span><span class="status-right"><span>HTML + CSS</span><span class="status-sep">·</span><span>Alleen op dit apparaat</span></span></div>
+        </section>
+
+        <section class="code-area hidden" id="code-area">
+          <div class="code-toolbar">
+            <div class="code-file-heading"><span class="code-file-icon">&lt;/&gt;</span><div><b id="active-code-name">Geen bestand geopend</b><small id="active-code-path">Open een projectmap of kies losse bestanden</small></div></div>
+            <div class="code-toolbar-actions"><span id="code-language" class="language-badge">BRONCODE</span><button class="code-action primary" id="save-current-file" disabled>Opslaan</button><button class="code-action" id="save-project" disabled>Alles opslaan</button><button class="code-action" id="download-project" disabled>↓ ZIP</button></div>
+          </div>
+          <div class="code-editor-wrap" id="code-editor-wrap">
+            <div class="code-editor-empty" id="code-editor-empty"><div class="code-empty-icon">&lt;/&gt;</div><h2>Open je projectcode</h2><p>Importeer een map of losse bestanden. Je kunt onder andere JSX, TSX, Vue, Svelte, HTML, CSS en JavaScript bewerken.</p><button class="open-project-button" id="empty-open-project"><span>▣</span><span><b>Projectmap openen</b><small>Bestanden blijven lokaal op je apparaat</small></span><span class="open-arrow">↗</span></button><button class="open-files-link" id="empty-open-files">Of open losse bestanden</button></div>
+            <textarea id="code-editor" class="code-editor hidden" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Broncode-editor"></textarea>
+          </div>
+          <div class="code-statusbar"><span><i class="status-green-dot"></i><span id="code-save-status">Klaar</span></span><span><span id="code-line-count">0 regels</span><span class="status-sep"> · </span><span id="code-char-count">0 tekens</span><span class="status-sep"> · </span><span>Lokale bewerking</span></span></div>
+        </section>
+
+        <aside class="right-panel">
+          <div class="right-tabs"><button class="right-tab active" data-right-tab="design">Ontwerp</button><button class="right-tab" data-right-tab="page">Pagina</button></div>
+          <section id="inspector-panel" class="inspector-panel">
+            <div class="inspector-empty" id="inspector-empty"><div class="empty-select-icon">⌖</div><b>Selecteer een element</b><p>Klik op een onderdeel op je pagina om de eigenschappen aan te passen.</p></div>
+            <div id="inspector-content" class="hidden">
+              <div class="inspector-heading"><div><span class="eyebrow">Geselecteerd element</span><h2 id="inspector-title">Koptekst</h2></div><button id="delete-selected" class="delete-button" title="Verwijder element">⌫</button></div>
+              <div class="inspector-section">
+                <h3>Inhoud</h3>
+                <label class="field-label" id="content-label">Tekst</label>
+                <textarea id="content-input" rows="3" placeholder="Typ je tekst..."></textarea>
+                <label class="field-label link-label hidden" for="link-input">Link</label>
+                <input id="link-input" class="hidden" type="url" placeholder="https://voorbeeld.nl" />
+              </div>
+              <div class="inspector-section">
+                <h3>Uiterlijk</h3>
+                <label class="field-label">Tekstkleur</label><div class="color-field"><input id="text-color" type="color" value="#202421" /><input id="text-color-text" value="#202421" aria-label="Tekstkleur hex" /></div>
+                <label class="field-label">Achtergrond</label><div class="color-field"><input id="background-color" type="color" value="#ffffff" /><input id="background-color-text" value="#ffffff" aria-label="Achtergrond hex" /></div>
+                <div class="field-row"><div><label class="field-label" for="font-size">Tekstgrootte</label><div class="unit-input"><input id="font-size" type="number" min="10" max="100" value="18" /><span>px</span></div></div><div><label class="field-label" for="padding-size">Ruimte</label><div class="unit-input"><input id="padding-size" type="number" min="0" max="120" value="16" /><span>px</span></div></div></div>
+                <label class="field-label" for="radius-size">Hoekafronding</label><div class="unit-input"><input id="radius-size" type="number" min="0" max="100" value="0" /><span>px</span></div>
+                <label class="field-label" for="text-align">Uitlijning</label><select id="text-align"><option value="left">Links</option><option value="center">Midden</option><option value="right">Rechts</option></select>
+              </div>
+              <div class="inspector-section"><button class="advanced-toggle" id="advanced-toggle"><span>Geavanceerd</span><span>⌄</span></button><div class="advanced-fields hidden" id="advanced-fields"><label class="field-label" for="width-input">Breedte</label><input id="width-input" type="text" placeholder="Automatisch, px of %" /><label class="field-label" for="height-input">Hoogte</label><input id="height-input" type="text" placeholder="Automatisch of px" /><label class="field-label" for="class-input">CSS-klasse</label><input id="class-input" type="text" placeholder="mijn-klasse" /></div></div>
+            </div>
+          </section>
+          <section id="page-panel" class="page-panel hidden">
+            <div class="inspector-heading"><div><span class="eyebrow">Pagina-instellingen</span><h2>Startpagina</h2></div></div>
+            <div class="inspector-section"><h3>Website</h3><label class="field-label" for="site-title">Naam</label><input id="site-title" type="text" value="Northstar Studio" /><label class="field-label" for="page-bg">Pagina-achtergrond</label><div class="color-field"><input id="page-bg" type="color" value="#ffffff" /><input id="page-bg-text" value="#ffffff" aria-label="Achtergrond hex" /></div></div>
+            <div class="inspector-section"><h3>Paginaformaat</h3><p class="setting-copy">Gebruik de apparaatknoppen bovenaan om je ontwerp op verschillende schermen te bekijken.</p><div class="setting-badge">Responsive voorbeeld <span>✓</span></div></div>
+            <div class="inspector-section"><h3>Lokale opslag</h3><p class="setting-copy">Je ontwerp wordt automatisch in deze browser bewaard. Exporteer HTML om het te delen of in je project te gebruiken.</p><button class="secondary-full" id="reset-project">Nieuw ontwerp starten</button></div>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="modal-backdrop hidden" id="export-modal">
+      <div class="export-modal" role="dialog" aria-modal="true" aria-labelledby="export-title">
+        <button class="modal-close" id="close-export" aria-label="Sluiten">×</button>
+        <div class="export-icon">↥</div><span class="eyebrow">KLAAR VOOR JE PROJECT</span><h2 id="export-title">Exporteer je ontwerp</h2><p>Download een zelfstandige HTML-pagina met je ontwerp en stijlen. Je kunt het bestand openen of gebruiken in je eigen websiteproject.</p>
+        <div class="export-file-row"><span class="file-badge">&lt;/&gt;</span><div><b id="export-filename">index.html</b><small>HTML · inclusief CSS</small></div><span class="file-check">✓</span></div>
+        <button class="export-button modal-export" id="download-html"><span>↓</span> Download HTML</button>
+        <button class="copy-code-button" id="download-canvas">Exporteer als Obsidian Canvas (.canvas)</button>
+        <button class="copy-code-button" id="copy-html">HTML-code kopiëren</button>
+      </div>
+    </div>
+    <div class="modal-backdrop hidden" id="preview-modal">
+      <div class="preview-modal"><div class="preview-top"><span><span class="status-green-dot"></span> Voorbeeld</span><button class="modal-close" id="close-preview" aria-label="Sluiten">×</button></div><div class="preview-content" id="preview-content"></div></div>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>
